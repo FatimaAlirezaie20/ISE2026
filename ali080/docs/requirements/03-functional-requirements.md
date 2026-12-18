@@ -54,3 +54,15 @@ Priority: **M** = Must, **S** = Should, **C** = Could
 | FR-23 | The system shall let the administrator manage doctors (add, edit, set specialty). | Admin | M |
 | FR-24 | The system shall record who accessed or changed patient records and when. | System | S |
 | FR-25 | The system shall let the administrator view a simple summary report (patients, appointments, revenue). | Admin | C |
+
+## 8. Patient Portal
+| ID | Requirement | Role | Priority |
+|---|---|---|---|
+| FR-26 | The system shall let a new patient create their own account (name, email/username, password, phone). | Patient | M |
+| FR-27 | The system shall link each patient account to a unique patient ID. | System | M |
+| FR-28 | The system shall show a patient dashboard with upcoming appointments, recent prescriptions and unpaid bills. | Patient | M |
+| FR-29 | The system shall let a patient view and edit their own profile (contact details). | Patient | M |
+| FR-30 | The system shall let a patient browse doctors by specialty, showing each doctor's ID and available time slots. | Patient | M |
+| FR-31 | The system shall let a patient reschedule or cancel their own appointments. | Patient | M |
+| FR-32 | The system shall let a patient reset a forgotten password. | Patient | S |
+| FR-33 | The system shall prevent a patient from viewing any other patient's data. | System | M |
