@@ -12,7 +12,7 @@
 ## 2. Use Case Diagram
 See `use-case-diagram.png` in this folder.
 
-Use cases: Login, Register Patient, Search Patient, Book Appointment, Cancel Appointment, Record Diagnosis, Write Prescription, View Medical History, Generate Bill, Pay Bill, Manage Users, Manage Doctors.
+Use cases: Login, Register Patient Account, View Dashboard, Edit Profile, Browse Doctors, Register Patient (by receptionist), Search Patient, Book Appointment, Reschedule/Cancel Appointment, Record Diagnosis, Write Prescription, View Medical History, View Prescriptions, Generate Bill, Pay Bill, View Bills, Manage Users, Manage Doctors.
 
 ## 3. Detailed Use Cases
 
@@ -67,6 +67,41 @@ Use cases: Login, Register Patient, Search Patient, Book Appointment, Cancel App
   - 2a. Visit has no charges entered: system asks for the consultation fee first.
 - **Postconditions:** The bill status is "Paid" and a receipt is available.
 
+### UC-04 Patient Registers and Logs In
+- **Description:** A new patient creates an account and logs in to the patient portal.
+- **Actors:** Patient
+- **Related requirements:** FR-01, FR-26, FR-27, FR-33
+- **Preconditions:** The patient has no account yet.
+- **Main success scenario:**
+  1. Patient opens the system and selects "Register".
+  2. System shows the registration form.
+  3. Patient enters name, username, password, phone and date of birth.
+  4. System validates the data and checks the username is unique.
+  5. System creates the account and a unique patient ID.
+  6. Patient returns to the login page and enters username and password.
+  7. System verifies the credentials and opens the patient dashboard.
+- **Alternative / exception flows:**
+  - 4a. Username already taken: system shows an error and asks for another.
+  - 4b. Weak or missing password: system shows what is required.
+  - 7a. Wrong username or password: system shows "Invalid login" and allows a retry.
+  - 7b. Three failed attempts: system temporarily locks the login for a few minutes.
+- **Postconditions:** The patient is logged in and sees only their own data.
+
+### UC-05 View Patient Dashboard
+- **Description:** A logged-in patient sees a summary of their care.
+- **Actors:** Patient
+- **Related requirements:** FR-28, FR-29, FR-30, FR-31, FR-33
+- **Preconditions:** Patient is logged in.
+- **Main success scenario:**
+  1. Patient opens the dashboard.
+  2. System loads the patient's upcoming appointments, recent prescriptions and unpaid bills.
+  3. System displays them with links to book, reschedule, cancel, or view details.
+  4. Patient selects an item to open more detail.
+- **Alternative / exception flows:**
+  - 2a. No data yet: system shows "No upcoming appointments" with a Book Appointment button.
+  - 2b. Session expired: system redirects to the login page.
+- **Postconditions:** No data is changed, and only the patient's own records were shown.
+
 ## 4. User Stories
 | ID | User story | Acceptance criteria |
 |---|---|---|
@@ -76,3 +111,8 @@ Use cases: Login, Register Patient, Search Patient, Book Appointment, Cancel App
 | US-04 | As a doctor, I want to write a prescription so that the patient has clear instructions. | Includes medicine, dosage and duration; linked to the visit. |
 | US-05 | As a patient, I want to view my bills so that I know what I owe. | Shows amount and paid/unpaid status; only my bills are visible. |
 | US-06 | As an administrator, I want to manage user accounts so that only authorised people have access. | I can create, edit and deactivate accounts. |
+| US-07 | As a new patient, I want to create my own account so that I can use the system without visiting the hospital. | Registration works with valid data; duplicate usernames are rejected; I get a unique patient ID. |
+| US-08 | As a patient, I want a dashboard so that I can see my appointments, prescriptions and bills at a glance. | Shows only my data; lists upcoming appointments and unpaid bills. |
+| US-09 | As a patient, I want to browse doctors by specialty so that I can pick the right one. | Doctors show specialty, ID and free slots. |
+| US-10 | As a patient, I want to reschedule or cancel my appointment so that I can change plans. | Slot is freed after cancelling; confirmation is shown. |
+| US-11 | As a patient, I want to be sure nobody else can see my records so that my privacy is protected. | Other patients' data cannot be opened, even by changing the web address. |
