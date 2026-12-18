@@ -24,7 +24,7 @@ Priority: **M** = Must, **S** = Should, **C** = Could
 | FR-09 | The system shall let a receptionist or patient book an appointment with a doctor for a date and time slot. | Receptionist, Patient | M |
 | FR-10 | The system shall prevent two appointments for the same doctor at the same time slot. | System | M |
 | FR-11 | The system shall let a user cancel an appointment. | Receptionist, Patient | M |
-| FR-12 | The system shall let a user reschedule an appointment. | Receptionist, Patient | S |
+| FR-12 | The system shall let a user reschedule an appointment. | Receptionist, Patient | M |
 | FR-13 | The system shall let a doctor view their appointments for the day. | Doctor | M |
 
 ## 4. Medical Records
@@ -32,13 +32,13 @@ Priority: **M** = Must, **S** = Should, **C** = Could
 |---|---|---|---|
 | FR-14 | The system shall let a doctor record a diagnosis and notes for a visit. | Doctor | M |
 | FR-15 | The system shall let a doctor view a patient's full medical history. | Doctor | M |
-| FR-16 | The system shall let a patient view their own medical records (read-only). | Patient | S |
+| FR-16 | The system shall let a patient view their own medical records (read-only). | Patient | M |
 
 ## 5. Prescriptions
 | ID | Requirement | Role | Priority |
 |---|---|---|---|
 | FR-17 | The system shall let a doctor create a prescription (medicine, dosage, duration) linked to a visit. | Doctor | M |
-| FR-18 | The system shall let a patient view their prescriptions. | Patient | S |
+| FR-18 | The system shall let a patient view their prescriptions. | Patient | M |
 
 ## 6. Billing
 | ID | Requirement | Role | Priority |
