@@ -25,12 +25,13 @@
       4. Sequence diagrams (2+)
       5. Database design
    4. Implementation
-      1. Project setup and login/roles
-      2. Patient registration
-      3. Appointments
+      1. Project setup, database and login/roles
+      2. Patient portal (registration, dashboard, profile)
+      3. Doctors and appointments (browse, book, reschedule, cancel)
       4. Medical records and prescriptions
       5. Billing
       6. Admin functions
+      7. Deployment and README
    5. Testing
       1. Test case design
       2. Test execution and bug fixing
@@ -63,6 +64,8 @@
 | Tools | VS Code, Git, GitHub, draw.io (diagrams), browser |
 | Hardware | Personal laptop |
 | Time | Weeks until Week 16 |
+| Testing | pytest (automated test cases) |
+| AI assistance | Claude, used for documents, diagrams and code with the instructor's approval |
 
 ## 5. Risk Management
 | ID | Risk | Probability | Impact | Mitigation |
@@ -73,3 +76,4 @@
 | R4 | Bugs found late | Medium | Medium | Test each module as it is built |
 | R5 | Data loss or lost files | Low | High | Frequent commits and pushes |
 | R6 | Inconsistency between code and diagrams | Medium | High | Reuse requirement IDs; review before submission |
+| R7 | AI-assisted work not understood or not disclosed | Medium | High | Instructor's written approval saved in the repo; AI disclosure statement in the report; review and explain every part before the presentation |
