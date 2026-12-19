@@ -31,4 +31,5 @@ pytest
 - `app.py` starts the app; `db.py` database helpers; `schema.sql` tables
 - `auth.py` register / login / logout / role checks
 - `patient.py` patient dashboard and profile
+- `appointments.py` browse doctors, book, cancel and reschedule appointments
 - `seed.py` demo data

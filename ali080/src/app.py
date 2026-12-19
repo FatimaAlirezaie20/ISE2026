@@ -6,6 +6,7 @@ import os
 
 from flask import Flask, g, redirect, render_template, url_for
 
+import appointments
 import auth
 import db
 import patient
@@ -24,6 +25,7 @@ def create_app(test_config=None):
     db.init_app(app)
     app.register_blueprint(auth.bp)
     app.register_blueprint(patient.bp)
+    app.register_blueprint(appointments.bp)
 
     @app.route("/")
     def index():

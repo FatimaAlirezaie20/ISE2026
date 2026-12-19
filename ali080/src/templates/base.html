@@ -13,6 +13,8 @@
       {% if g.user %}
         {% if g.user['role'] == 'patient' %}
           <a href="{{ url_for('patient.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('appointments.doctors') }}">Doctors</a>
+          <a href="{{ url_for('appointments.my_appointments') }}">My appointments</a>
           <a href="{{ url_for('patient.profile') }}">Profile</a>
         {% endif %}
         <span class="who">{{ g.user['username'] }} ({{ g.user['role'] }})</span>

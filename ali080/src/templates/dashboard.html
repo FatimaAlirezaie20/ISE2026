@@ -3,6 +3,10 @@
 {% block content %}
 <h1>Welcome, {{ patient['full_name'] }}</h1>
 <p class="hint">Your patient ID: <strong>{{ patient['id'] }}</strong></p>
+<p class="actions">
+  <a class="btn" href="{{ url_for('appointments.book') }}">Book an appointment</a>
+  <a class="btn secondary" href="{{ url_for('appointments.my_appointments') }}">Manage appointments</a>
+</p>
 
 <div class="grid">
   <section class="card">
