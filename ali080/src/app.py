@@ -9,6 +9,7 @@ from flask import Flask, g, redirect, render_template, url_for
 import appointments
 import auth
 import db
+import doctor
 import patient
 
 
@@ -26,6 +27,7 @@ def create_app(test_config=None):
     app.register_blueprint(auth.bp)
     app.register_blueprint(patient.bp)
     app.register_blueprint(appointments.bp)
+    app.register_blueprint(doctor.bp)
 
     @app.route("/")
     def index():
@@ -36,8 +38,8 @@ def create_app(test_config=None):
     @app.route("/staff")
     @auth.login_required
     def staff_home():
-        if g.user["role"] == "patient":
-            return redirect(url_for("patient.dashboard"))
+        if g.user["role"] in auth.HOME and auth.HOME[g.user["role"]] != "staff_home":
+            return redirect(url_for(auth.HOME[g.user["role"]]))
         return render_template("staff_home.html")
 
     @app.errorhandler(403)

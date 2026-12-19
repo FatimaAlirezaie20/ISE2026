@@ -70,8 +70,13 @@ Rule: only one *booked* appointment per (doctor_id, appt_date, time_slot). This 
 |---|---|---|
 | id | INTEGER PK | |
 | appointment_id | INTEGER FK -> appointments.id UNIQUE | one bill per visit |
+| consultation_fee | REAL | taken from the doctor's fee |
+| other_charges | REAL | extra charges entered by the receptionist |
+| other_note | TEXT | what the other charges are for |
 | amount | REAL | consultation fee plus other charges |
 | status | TEXT | unpaid / paid |
+| payment_method | TEXT | cash / card |
+| payment_reference | TEXT | reference from the payment service |
 | paid_at | DATETIME | NULL until paid |
 
 ### audit_log

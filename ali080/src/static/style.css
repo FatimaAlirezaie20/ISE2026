@@ -48,3 +48,13 @@ form.inline button { width: auto; margin: 0; padding: 5px 10px; font-size: .85re
 .badge.cancelled { background: #fde8e8; color: #9b1c1c; }
 .badge.completed { background: #e0ecff; color: #0b5ea8; }
 .section { margin-top: 20px; }
+
+/* ---- medical records ---- */
+textarea { width: 100%; padding: 9px 10px; border: 1px solid #b9c5d2; border-radius: 6px; font-size: 1rem;
+           font-family: inherit; min-height: 80px; resize: vertical; }
+.record { border-left: 4px solid #0b5ea8; padding: 4px 0 4px 14px; margin: 14px 0; }
+.record h3 { margin: 0 0 4px; font-size: 1rem; }
+.record .meta { color: #5b6b7c; font-size: .85rem; margin-bottom: 6px; }
+.rx td, .rx th { font-size: .88rem; }
+.two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+td input { padding: 6px 8px; font-size: .9rem; }

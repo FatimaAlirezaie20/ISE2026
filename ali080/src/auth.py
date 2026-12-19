@@ -21,7 +21,7 @@ LOCK_MINUTES = 5
 HOME = {
     "patient": "patient.dashboard",
     "admin": "staff_home",
-    "doctor": "staff_home",
+    "doctor": "doctor.home",
     "receptionist": "staff_home",
 }
 

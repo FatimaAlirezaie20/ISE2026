@@ -19,7 +19,7 @@ python app.py       # then open http://127.0.0.1:5000
 | Admin | admin | Admin@123 |
 | Receptionist | reception | Reception@123 |
 | Doctor | dr.sara | Doctor@123 |
-| Patient | patient1 | Patient@123 |
+| Patient | patient1 (or patient2) | Patient@123 |
 
 ## Run the tests
 ```powershell
@@ -32,4 +32,6 @@ pytest
 - `auth.py` register / login / logout / role checks
 - `patient.py` patient dashboard and profile
 - `appointments.py` browse doctors, book, cancel and reschedule appointments
+- `doctor.py` doctor screens: today's visits, patient search, history, consultation
+- `clinical.py` helpers for medical records and the audit log
 - `seed.py` demo data

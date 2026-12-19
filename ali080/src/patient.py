@@ -9,6 +9,7 @@ from datetime import date
 from flask import Blueprint, flash, g, redirect, render_template, request, url_for
 
 from auth import role_required
+from clinical import get_records
 from db import get_db
 
 bp = Blueprint("patient", __name__)
@@ -78,3 +79,22 @@ def profile():
             flash("Profile updated.", "success")
             return redirect(url_for("patient.profile"))
     return render_template("profile.html", patient=patient)
+
+
+@bp.route("/records")
+@role_required("patient")
+def records():
+    """FR-16: the patient's own medical records (read-only)."""
+    return render_template("records.html", records=get_records(get_db(), current_patient()["id"]))
+
+
+@bp.route("/prescriptions")
+@role_required("patient")
+def prescriptions():
+    """FR-18: the patient's own prescriptions (read-only)."""
+    rows = get_db().execute(
+        "SELECT p.medicine, p.dosage, p.duration, r.created_at, d.full_name AS doctor "
+        "FROM prescriptions p JOIN medical_records r ON r.id = p.record_id "
+        "JOIN doctors d ON d.id = r.doctor_id WHERE r.patient_id = ? "
+        "ORDER BY r.created_at DESC, p.id", (current_patient()["id"],)).fetchall()
+    return render_template("prescriptions.html", rows=rows)
