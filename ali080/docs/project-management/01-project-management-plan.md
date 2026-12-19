@@ -65,7 +65,6 @@
 | Hardware | Personal laptop |
 | Time | Weeks until Week 16 |
 | Testing | pytest (automated test cases) |
-| AI assistance | Claude, used for documents, diagrams and code with the instructor's approval |
 
 ## 5. Risk Management
 | ID | Risk | Probability | Impact | Mitigation |
@@ -76,4 +75,3 @@
 | R4 | Bugs found late | Medium | Medium | Test each module as it is built |
 | R5 | Data loss or lost files | Low | High | Frequent commits and pushes |
 | R6 | Inconsistency between code and diagrams | Medium | High | Reuse requirement IDs; review before submission |
-| R7 | AI-assisted work not understood or not disclosed | Medium | High | Instructor's written approval saved in the repo; AI disclosure statement in the report; review and explain every part before the presentation |
