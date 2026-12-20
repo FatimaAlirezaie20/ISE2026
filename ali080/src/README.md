@@ -34,4 +34,7 @@ pytest
 - `appointments.py` browse doctors, book, cancel and reschedule appointments
 - `doctor.py` doctor screens: today's visits, patient search, history, consultation
 - `clinical.py` helpers for medical records and the audit log
+- `reception.py` receptionist screens: register patients, book for patients, billing
+- `billing.py` bill helpers; `payment_service.py` simulated payment service
+- `admin.py` administrator screens: overview report, users, doctors, audit log
 - `seed.py` demo data

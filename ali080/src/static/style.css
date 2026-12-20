@@ -58,3 +58,21 @@ textarea { width: 100%; padding: 9px 10px; border: 1px solid #b9c5d2; border-rad
 .rx td, .rx th { font-size: .88rem; }
 .two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 td input { padding: 6px 8px; font-size: .9rem; }
+
+/* ---- billing ---- */
+.total { font-size: 1.1rem; margin-top: 14px; }
+.invoice { max-width: 560px; margin: 0 auto; }
+.invoice h1 { font-size: 1.2rem; margin-bottom: 0; }
+.invoice td:first-child { color: #5b6b7c; width: 40%; }
+h1 .badge { font-size: .75rem; vertical-align: middle; margin-left: 6px; }
+@media print {
+  .topbar, .no-print, .flash { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; border: 1px solid #999; }
+}
+
+/* ---- admin overview ---- */
+.stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.stat { background: #fff; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.1);
+        color: #5b6b7c; font-size: .85rem; }
+.stat span { display: block; font-size: 1.6rem; font-weight: 700; color: #0b5ea8; }

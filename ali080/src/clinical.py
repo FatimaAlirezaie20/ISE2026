@@ -27,7 +27,7 @@ def get_records(db, patient_id):
     return result
 
 
-def log_access(db, user_id, action, patient_id):
-    """FR-24: remember who viewed or changed a patient's record, and when."""
+def log_access(db, user_id, action, patient_id=None):
+    """FR-24: remember who viewed or changed a record (or managed an account), and when."""
     db.execute("INSERT INTO audit_log (user_id, action, patient_id, timestamp) VALUES (?, ?, ?, ?)",
                (user_id, action, patient_id, datetime.now().isoformat(timespec="seconds")))

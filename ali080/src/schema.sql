@@ -70,11 +70,16 @@ CREATE TABLE prescriptions (
 );
 
 CREATE TABLE bills (
-    id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    appointment_id INTEGER NOT NULL UNIQUE REFERENCES appointments(id),
-    amount         REAL NOT NULL,
-    status         TEXT NOT NULL DEFAULT 'unpaid' CHECK (status IN ('unpaid','paid')),
-    paid_at        TEXT
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    appointment_id    INTEGER NOT NULL UNIQUE REFERENCES appointments(id),   -- one bill per visit
+    consultation_fee  REAL NOT NULL DEFAULT 0,
+    other_charges     REAL NOT NULL DEFAULT 0,
+    other_note        TEXT,
+    amount            REAL NOT NULL,                                         -- fee + other charges
+    status            TEXT NOT NULL DEFAULT 'unpaid' CHECK (status IN ('unpaid','paid')),
+    payment_method    TEXT,
+    payment_reference TEXT,
+    paid_at           TEXT
 );
 
 CREATE TABLE audit_log (

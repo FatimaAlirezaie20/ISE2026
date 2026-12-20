@@ -20,9 +20,9 @@ LOCK_MINUTES = 5
 # Where each role lands after logging in
 HOME = {
     "patient": "patient.dashboard",
-    "admin": "staff_home",
+    "admin": "admin.home",
     "doctor": "doctor.home",
-    "receptionist": "staff_home",
+    "receptionist": "reception.home",
 }
 
 

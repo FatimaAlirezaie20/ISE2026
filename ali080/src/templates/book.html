@@ -2,6 +2,9 @@
 {% block title %}Book appointment{% endblock %}
 {% block content %}
 <h1>Book an appointment</h1>
+{% if for_patient %}
+  <p class="hint">For patient: <strong>{{ for_patient['full_name'] }}</strong> (ID {{ for_patient['id'] }})</p>
+{% endif %}
 
 <form method="get" class="card row">
   <div>
@@ -41,4 +44,5 @@
   {% endif %}
 </div>
 {% endif %}
+{% if back_url %}<p><a href="{{ back_url }}">&larr; Back</a></p>{% endif %}
 {% endblock %}

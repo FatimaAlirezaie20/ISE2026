@@ -2,7 +2,7 @@
 {% block title %}Reschedule{% endblock %}
 {% block content %}
 <h1>Reschedule appointment</h1>
-<p class="hint">Current: {{ appt['appt_date'] }} at {{ appt['time_slot'] }} with {{ appt['doctor'] }}</p>
+<p class="hint">Current: {{ appt['appt_date'] }} at {{ appt['time_slot'] }} with {{ appt['doctor'] }}{% if appt['patient'] %} &middot; patient {{ appt['patient'] }}{% endif %}</p>
 
 <form method="get" class="card row">
   <div>
@@ -30,5 +30,5 @@
   {% endif %}
 </div>
 {% endif %}
-<p><a href="{{ url_for('appointments.my_appointments') }}">&larr; Back to my appointments</a></p>
+<p><a href="{{ back_url }}">&larr; Back</a></p>
 {% endblock %}

@@ -1,7 +1,8 @@
-"""Doctors and appointments for patients.
+"""Doctors and appointments.
 
 Requirements covered: FR-09, FR-10, FR-11, FR-12, FR-30, FR-31, FR-33, NFR-12.
 Follows the activity diagram and sequence diagram "Patient Books Appointment".
+The try_* functions are shared by the patient screens (here) and the receptionist screens.
 """
 import sqlite3
 from datetime import date, datetime, timedelta
@@ -19,6 +20,7 @@ bp = Blueprint("appointments", __name__)
 SLOTS = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
          "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"]
 MAX_DAYS_AHEAD = 60
+TAKEN = "Sorry, that slot was just taken. Please choose another."
 
 
 # ---------- helpers ----------
@@ -48,7 +50,91 @@ def free_slots(db, doctor_id, appt_date):
 
 
 def get_doctor(db, doctor_id):
-    return db.execute("SELECT * FROM doctors WHERE id = ?", (doctor_id,)).fetchone()
+    """A doctor with an 'active' flag (deactivated accounts cannot be booked)."""
+    return db.execute(
+        "SELECT d.*, COALESCE(u.is_active, 1) AS active FROM doctors d "
+        "LEFT JOIN users u ON u.id = d.user_id WHERE d.id = ?", (doctor_id,)).fetchone()
+
+
+ACTIVE_DOCTORS = ("SELECT d.* FROM doctors d LEFT JOIN users u ON u.id = d.user_id "
+                  "WHERE COALESCE(u.is_active, 1) = 1 ")
+
+
+def list_doctors(db, specialty=""):
+    """Doctors that patients may browse and book (FR-30)."""
+    if specialty:
+        return db.execute(ACTIVE_DOCTORS + "AND d.specialty = ? ORDER BY d.full_name", (specialty,)).fetchall()
+    return db.execute(ACTIVE_DOCTORS + "ORDER BY d.specialty, d.full_name").fetchall()
+
+
+def list_specialties(db):
+    return [r["specialty"] for r in db.execute(
+        ACTIVE_DOCTORS.replace("SELECT d.*", "SELECT DISTINCT d.specialty") + "ORDER BY d.specialty")]
+
+
+def date_limits():
+    today = date.today()
+    return today.isoformat(), (today + timedelta(days=MAX_DAYS_AHEAD)).isoformat()
+
+
+def slot_lookup(db, doctor_id, date_text):
+    """GET step of booking/rescheduling. Returns (doctor, date, free slots or None, error or None)."""
+    doctor = get_doctor(db, doctor_id) if doctor_id else None
+    appt_date = parse_date(date_text) if date_text else None
+    slots, error = None, None
+    if doctor and date_text:
+        if appt_date is None:
+            error = f"Please choose a date from today up to {MAX_DAYS_AHEAD} days ahead."
+        else:
+            slots = free_slots(db, doctor["id"], appt_date)
+    return doctor, appt_date, slots, error
+
+
+def try_book(db, patient_id, doctor_id, appt_date, slot):
+    """Book a slot. Returns (doctor, error message or None)."""
+    doctor = get_doctor(db, doctor_id) if doctor_id else None
+    if doctor is None or not doctor["active"] or appt_date is None or slot not in SLOTS:
+        return doctor, "Please choose a doctor, a valid date and a time slot."
+    if slot not in free_slots(db, doctor["id"], appt_date):        # sequence step 17: still free?
+        return doctor, TAKEN
+    try:
+        db.execute("INSERT INTO appointments (patient_id, doctor_id, appt_date, time_slot, status) "
+                   "VALUES (?, ?, ?, ?, 'booked')",
+                   (patient_id, doctor["id"], appt_date.isoformat(), slot))
+        db.commit()
+    except sqlite3.IntegrityError:                   # two people clicked at the same moment
+        db.rollback()
+        return doctor, TAKEN
+    return doctor, None
+
+
+def try_cancel(db, appt):
+    """FR-11. Returns an error message or None."""
+    if appt["status"] != "booked" or appt["appt_date"] < date.today().isoformat():
+        return "Only upcoming booked appointments can be cancelled."
+    db.execute("UPDATE appointments SET status = 'cancelled' WHERE id = ?", (appt["id"],))
+    db.commit()                                      # the slot is free again
+    return None
+
+
+def try_reschedule(db, appt, appt_date, slot):
+    """FR-12. Returns an error message or None."""
+    if appt_date is None or slot not in SLOTS:
+        return "Please choose a valid date and time slot."
+    if slot not in free_slots(db, appt["doctor_id"], appt_date):
+        return "Sorry, that slot is not available. Please choose another."
+    try:
+        db.execute("UPDATE appointments SET appt_date = ?, time_slot = ? WHERE id = ?",
+                   (appt_date.isoformat(), slot, appt["id"]))
+        db.commit()
+    except sqlite3.IntegrityError:
+        db.rollback()
+        return TAKEN
+    return None
+
+
+def can_change(appt):
+    return appt["status"] == "booked" and appt["appt_date"] >= date.today().isoformat()
 
 
 def own_appointment(db, appt_id, patient_id):
@@ -62,25 +148,14 @@ def own_appointment(db, appt_id, patient_id):
     return row
 
 
-def date_limits():
-    today = date.today()
-    return today.isoformat(), (today + timedelta(days=MAX_DAYS_AHEAD)).isoformat()
-
-
 # ---------- FR-30: browse doctors ----------
 @bp.route("/doctors")
 @role_required("patient")
 def doctors():
     db = get_db()
     specialty = request.args.get("specialty", "").strip()
-    if specialty:
-        rows = db.execute("SELECT * FROM doctors WHERE specialty = ? ORDER BY full_name",
-                          (specialty,)).fetchall()
-    else:
-        rows = db.execute("SELECT * FROM doctors ORDER BY specialty, full_name").fetchall()
-    specialties = [r["specialty"] for r in db.execute(
-        "SELECT DISTINCT specialty FROM doctors ORDER BY specialty")]
-    return render_template("doctors.html", doctors=rows, specialties=specialties, selected=specialty)
+    return render_template("doctors.html", doctors=list_doctors(db, specialty),
+                           specialties=list_specialties(db), selected=specialty)
 
 
 # ---------- FR-09, FR-10: book an appointment ----------
@@ -89,31 +164,16 @@ def doctors():
 def book():
     db = get_db()
     patient = current_patient()
-    all_doctors = db.execute("SELECT * FROM doctors ORDER BY specialty, full_name").fetchall()
 
     if request.method == "POST":                      # steps 15-24: confirm the chosen slot
         doctor_id = request.form.get("doctor_id", type=int)
         appt_date = parse_date(request.form.get("date"))
         slot = request.form.get("slot", "")
-        doctor = get_doctor(db, doctor_id) if doctor_id else None
-
-        if doctor is None or appt_date is None or slot not in SLOTS:
-            flash("Please choose a doctor, a valid date and a time slot.", "error")
-            return redirect(url_for("appointments.book"))
-
-        if slot not in free_slots(db, doctor["id"], appt_date):        # step 17: still free?
-            flash("Sorry, that slot was just taken. Please choose another.", "error")
-            return redirect(url_for("appointments.book", doctor_id=doctor["id"],
-                                    date=appt_date.isoformat()))
-        try:
-            db.execute(
-                "INSERT INTO appointments (patient_id, doctor_id, appt_date, time_slot, status) "
-                "VALUES (?, ?, ?, ?, 'booked')",
-                (patient["id"], doctor["id"], appt_date.isoformat(), slot))
-            db.commit()
-        except sqlite3.IntegrityError:                # two people clicked at the same moment
-            db.rollback()
-            flash("Sorry, that slot was just taken. Please choose another.", "error")
+        doctor, error = try_book(db, patient["id"], doctor_id, appt_date, slot)
+        if error:
+            flash(error, "error")
+            if doctor is None or appt_date is None:
+                return redirect(url_for("appointments.book"))
             return redirect(url_for("appointments.book", doctor_id=doctor["id"],
                                     date=appt_date.isoformat()))
         flash(f"Appointment confirmed with {doctor['full_name']} on "
@@ -121,19 +181,13 @@ def book():
         return redirect(url_for("appointments.my_appointments"))
 
     # GET: steps 7-14 - choose doctor and date, then see free slots
-    doctor_id = request.args.get("doctor_id", type=int)
     date_text = request.args.get("date", "")
-    doctor = get_doctor(db, doctor_id) if doctor_id else None
-    appt_date = parse_date(date_text) if date_text else None
-    slots = None
-    if doctor and date_text:
-        if appt_date is None:
-            flash(f"Please choose a date from today up to {MAX_DAYS_AHEAD} days ahead.", "error")
-        else:
-            slots = free_slots(db, doctor["id"], appt_date)
+    doctor, _, slots, error = slot_lookup(db, request.args.get("doctor_id", type=int), date_text)
+    if error:
+        flash(error, "error")
     min_date, max_date = date_limits()
-    return render_template("book.html", doctors=all_doctors, doctor=doctor, date_text=date_text,
-                           slots=slots, min_date=min_date, max_date=max_date)
+    return render_template("book.html", doctors=list_doctors(db), doctor=doctor, date_text=date_text,
+                           slots=slots, min_date=min_date, max_date=max_date, for_patient=None)
 
 
 # ---------- appointment list ----------
@@ -160,12 +214,8 @@ def my_appointments():
 def cancel(appt_id):
     db = get_db()
     appt = own_appointment(db, appt_id, current_patient()["id"])
-    if appt["status"] != "booked" or appt["appt_date"] < date.today().isoformat():
-        flash("Only upcoming booked appointments can be cancelled.", "error")
-    else:
-        db.execute("UPDATE appointments SET status = 'cancelled' WHERE id = ?", (appt_id,))
-        db.commit()                                   # the slot is free again
-        flash("Appointment cancelled.", "success")
+    error = try_cancel(db, appt)
+    flash(error or "Appointment cancelled.", "error" if error else "success")
     return redirect(url_for("appointments.my_appointments"))
 
 
@@ -175,40 +225,25 @@ def cancel(appt_id):
 def reschedule(appt_id):
     db = get_db()
     appt = own_appointment(db, appt_id, current_patient()["id"])
-    if appt["status"] != "booked" or appt["appt_date"] < date.today().isoformat():
+    if not can_change(appt):
         flash("Only upcoming booked appointments can be rescheduled.", "error")
         return redirect(url_for("appointments.my_appointments"))
 
     if request.method == "POST":
         appt_date = parse_date(request.form.get("date"))
-        slot = request.form.get("slot", "")
-        if appt_date is None or slot not in SLOTS:
-            flash("Please choose a valid date and time slot.", "error")
-            return redirect(url_for("appointments.reschedule", appt_id=appt_id))
-        if slot not in free_slots(db, appt["doctor_id"], appt_date):
-            flash("Sorry, that slot is not available. Please choose another.", "error")
+        error = try_reschedule(db, appt, appt_date, request.form.get("slot", ""))
+        if error:
+            flash(error, "error")
             return redirect(url_for("appointments.reschedule", appt_id=appt_id,
-                                    date=appt_date.isoformat()))
-        try:
-            db.execute("UPDATE appointments SET appt_date = ?, time_slot = ? WHERE id = ?",
-                       (appt_date.isoformat(), slot, appt_id))
-            db.commit()
-        except sqlite3.IntegrityError:
-            db.rollback()
-            flash("Sorry, that slot was just taken. Please choose another.", "error")
-            return redirect(url_for("appointments.reschedule", appt_id=appt_id,
-                                    date=appt_date.isoformat()))
-        flash(f"Appointment moved to {appt_date.isoformat()} at {slot}.", "success")
+                                    **({"date": appt_date.isoformat()} if appt_date else {})))
+        flash(f"Appointment moved to {appt_date.isoformat()} at {request.form['slot']}.", "success")
         return redirect(url_for("appointments.my_appointments"))
 
     date_text = request.args.get("date", "")
-    appt_date = parse_date(date_text) if date_text else None
-    slots = None
-    if date_text:
-        if appt_date is None:
-            flash(f"Please choose a date from today up to {MAX_DAYS_AHEAD} days ahead.", "error")
-        else:
-            slots = free_slots(db, appt["doctor_id"], appt_date)
+    _, _, slots, error = slot_lookup(db, appt["doctor_id"], date_text)
+    if error:
+        flash(error, "error")
     min_date, max_date = date_limits()
     return render_template("reschedule.html", appt=appt, date_text=date_text, slots=slots,
-                           min_date=min_date, max_date=max_date)
+                           min_date=min_date, max_date=max_date,
+                           back_url=url_for("appointments.my_appointments"))

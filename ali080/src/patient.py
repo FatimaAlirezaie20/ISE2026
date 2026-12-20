@@ -6,9 +6,10 @@ so a patient can never see another patient's data.
 """
 from datetime import date
 
-from flask import Blueprint, flash, g, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from auth import role_required
+from billing import BILL_SQL, get_bill
 from clinical import get_records
 from db import get_db
 
@@ -98,3 +99,23 @@ def prescriptions():
         "JOIN doctors d ON d.id = r.doctor_id WHERE r.patient_id = ? "
         "ORDER BY r.created_at DESC, p.id", (current_patient()["id"],)).fetchall()
     return render_template("prescriptions.html", rows=rows)
+
+
+@bp.route("/bills")
+@role_required("patient")
+def bills():
+    """FR-21: the patient's own bills and payment status."""
+    rows = get_db().execute(BILL_SQL + "WHERE a.patient_id = ? ORDER BY a.appt_date DESC, b.id DESC",
+                            (current_patient()["id"],)).fetchall()
+    return render_template("my_bills.html", rows=rows)
+
+
+@bp.route("/bills/<int:bill_id>")
+@role_required("patient")
+def bill_view(bill_id):
+    """FR-21 / FR-22 / FR-33: one of my own bills, printable."""
+    bill = get_bill(get_db(), bill_id, current_patient()["id"])
+    if bill is None:
+        abort(404)
+    return render_template("bill_print.html", bill=bill, back_url=url_for("patient.bills"),
+                           methods={"cash": "Cash", "card": "Card"})

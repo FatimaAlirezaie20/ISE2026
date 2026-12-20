@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from auth import role_required
+from billing import create_bill
 from clinical import age_from_dob, get_records, log_access
 from db import get_db
 
@@ -121,6 +122,7 @@ def visit(appt_id):
                 db.execute("INSERT INTO prescriptions (record_id, medicine, dosage, duration) "
                            "VALUES (?, ?, ?, ?)", (record_id, med, dose, dur))
             db.execute("UPDATE appointments SET status = 'completed' WHERE id = ?", (appt["id"],))
+            create_bill(db, appt["id"], doctor["consultation_fee"])       # FR-19
             log_access(db, g.user["id"], "CREATE_RECORD", appt["patient_id"])
             db.commit()                                # everything is saved together
             flash("Visit recorded.", "success")

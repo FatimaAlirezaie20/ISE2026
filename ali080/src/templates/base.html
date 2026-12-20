@@ -17,10 +17,20 @@
           <a href="{{ url_for('appointments.my_appointments') }}">My appointments</a>
           <a href="{{ url_for('patient.records') }}">Records</a>
           <a href="{{ url_for('patient.prescriptions') }}">Prescriptions</a>
+          <a href="{{ url_for('patient.bills') }}">Bills</a>
           <a href="{{ url_for('patient.profile') }}">Profile</a>
         {% elif g.user['role'] == 'doctor' %}
           <a href="{{ url_for('doctor.home') }}">My day</a>
           <a href="{{ url_for('doctor.patients') }}">Patients</a>
+        {% elif g.user['role'] == 'receptionist' %}
+          <a href="{{ url_for('reception.home') }}">Reception</a>
+          <a href="{{ url_for('reception.patients') }}">Patients</a>
+          <a href="{{ url_for('reception.bills') }}">Bills</a>
+        {% elif g.user['role'] == 'admin' %}
+          <a href="{{ url_for('admin.home') }}">Overview</a>
+          <a href="{{ url_for('admin.users') }}">Users</a>
+          <a href="{{ url_for('admin.doctors') }}">Doctors</a>
+          <a href="{{ url_for('admin.audit') }}">Audit log</a>
         {% endif %}
         <span class="who">{{ g.user['username'] }} ({{ g.user['role'] }})</span>
         <a href="{{ url_for('auth.logout') }}">Log out</a>

@@ -55,6 +55,8 @@ with app.app_context():
                      (appt, p1, doctor_ids["dr.ali"], "Seasonal flu",
                       "Rest and fluids. Return if fever lasts more than 3 days.",
                       f"{past.isoformat()} 10:20")).lastrowid
+    db.execute("INSERT INTO bills (appointment_id, consultation_fee, other_charges, amount) "
+               "VALUES (?, 100, 0, 100)", (appt,))
     for med, dose, dur in [("Paracetamol", "500 mg, 3 times a day", "5 days"),
                            ("Vitamin C", "1 tablet daily", "7 days")]:
         db.execute("INSERT INTO prescriptions (record_id, medicine, dosage, duration) VALUES (?, ?, ?, ?)",
