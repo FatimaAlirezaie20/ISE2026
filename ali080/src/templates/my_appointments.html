@@ -17,6 +17,7 @@
           <a class="btn small secondary" href="{{ url_for('appointments.reschedule', appt_id=a['id']) }}">Reschedule</a>
           <form class="inline" method="post" action="{{ url_for('appointments.cancel', appt_id=a['id']) }}"
                 onsubmit="return confirm('Cancel this appointment?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn danger small">Cancel</button>
           </form>
         </td>

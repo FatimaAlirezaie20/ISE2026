@@ -8,6 +8,7 @@
 
 <div class="two">
   <form method="post" class="card">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h2>Diagnosis and notes</h2>
     <label for="diagnosis">Diagnosis</label>
     <input id="diagnosis" name="diagnosis" value="{{ form.get('diagnosis', '') }}" required autofocus>

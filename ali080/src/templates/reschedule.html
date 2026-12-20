@@ -17,6 +17,7 @@
   <h2>{{ date_text }}</h2>
   {% if slots %}
     <form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="date" value="{{ date_text }}">
       <div class="slots">
         {% for s in slots %}

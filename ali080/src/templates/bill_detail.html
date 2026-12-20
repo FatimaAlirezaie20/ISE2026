@@ -10,6 +10,7 @@
     <h2>Charges</h2>
     {% if bill['status'] == 'unpaid' %}
       <form method="post" action="{{ url_for('reception.bill_edit', bill_id=bill['id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label for="consultation_fee">Consultation fee</label>
         <input id="consultation_fee" name="consultation_fee" value="{{ '%.2f'|format(bill['consultation_fee']) }}" required>
         <label for="other_charges">Other charges</label>
@@ -32,6 +33,7 @@
     <h2>Payment</h2>
     {% if bill['status'] == 'unpaid' %}
       <form method="post" action="{{ url_for('reception.bill_pay', bill_id=bill['id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label for="method">Payment method (simulated)</label>
         <select id="method" name="method">
           {% for key, label in methods.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}

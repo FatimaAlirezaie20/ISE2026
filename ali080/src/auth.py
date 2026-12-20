@@ -157,6 +157,7 @@ def login():
                        (user["id"],))
             db.commit()
             session.clear()
+            session.permanent = True                 # 30-minute idle timeout (NFR-03)
             session["user_id"] = user["id"]
             return redirect(url_for(HOME[user["role"]]))
 
