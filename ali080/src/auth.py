@@ -159,6 +159,7 @@ def login():
             session.clear()
             session["user_id"] = user["id"]
             return redirect(url_for(HOME[user["role"]]))
+        session.permanent = True     # 30-minute idle timeout
 
         flash(error, "error")
 

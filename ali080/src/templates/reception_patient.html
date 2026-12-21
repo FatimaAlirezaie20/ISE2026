@@ -9,7 +9,7 @@
 </p>
 
 <div class="two">
-  <form method="post" action="{{ url_for('reception.edit_patient', patient_id=patient['id']) }}" class="card">
+  <form method="post" action="{{ url_for('reception.edit_patient', patient_id=patient['id']) }}" class="card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h2>Details</h2>
     <label for="full_name">Full name</label>
     <input id="full_name" name="full_name" value="{{ patient['full_name'] }}" required>
@@ -39,7 +39,7 @@
             <td>{% if a['status'] == 'booked' and a['appt_date'] >= today %}
                   <a class="btn small secondary" href="{{ url_for('reception.reschedule', appt_id=a['id']) }}">Move</a>
                   <form class="inline" method="post" action="{{ url_for('reception.cancel', appt_id=a['id']) }}"
-                        onsubmit="return confirm('Cancel this appointment?');">
+                        onsubmit="return confirm('Cancel this appointment?');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn danger small">Cancel</button>
                   </form>
                 {% endif %}</td></tr>

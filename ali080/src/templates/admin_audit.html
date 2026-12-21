@@ -4,6 +4,8 @@
 <h1>Audit log</h1>
 <form method="get" class="card row">
   <div>
+    <form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="patient_id">Only this patient ID (optional)</label>
     <input id="patient_id" name="patient_id" value="{{ patient_id or '' }}">
   </div>

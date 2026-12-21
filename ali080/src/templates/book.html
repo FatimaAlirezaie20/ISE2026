@@ -28,7 +28,7 @@
 <div class="card section">
   <h2>{{ doctor['full_name'] }} - {{ date_text }}</h2>
   {% if slots %}
-    <form method="post">
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="doctor_id" value="{{ doctor['id'] }}">
       <input type="hidden" name="date" value="{{ date_text }}">
       <p class="hint">Choose a time slot, then confirm.</p>

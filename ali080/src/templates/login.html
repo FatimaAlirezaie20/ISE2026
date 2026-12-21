@@ -3,7 +3,7 @@
 {% block content %}
 <div class="card narrow">
   <h1>Log in</h1>
-  <form method="post">
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="username">Username</label>
     <input id="username" name="username" required autofocus>
     <label for="password">Password</label>
