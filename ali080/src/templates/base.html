@@ -4,39 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} - Hospital Management System</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="{{ url_for('index') }}">&#10133; Hospital Management System</a>
+<body class="{{ 'app' if g.user else 'guest' }}">
+  <header class="side">
+    <a class="brand" href="{{ url_for('index') }}">&#10010; City Hospital</a>
     <nav>
       {% if g.user %}
         {% if g.user['role'] == 'patient' %}
-          <a href="{{ url_for('patient.dashboard') }}">Dashboard</a>
-          <a href="{{ url_for('appointments.doctors') }}">Doctors</a>
-          <a href="{{ url_for('appointments.my_appointments') }}">My appointments</a>
-          <a href="{{ url_for('patient.records') }}">Records</a>
-          <a href="{{ url_for('patient.prescriptions') }}">Prescriptions</a>
-          <a href="{{ url_for('patient.bills') }}">Bills</a>
-          <a href="{{ url_for('patient.profile') }}">Profile</a>
+          <a href="{{ url_for('patient.dashboard') }}" class="{{ 'on' if request.endpoint == 'patient.dashboard' }}">Dashboard</a>
+          <a href="{{ url_for('appointments.book') }}" class="{{ 'on' if request.endpoint == 'appointments.book' }}">Book appointment</a>
+          <a href="{{ url_for('appointments.doctors') }}" class="{{ 'on' if request.endpoint == 'appointments.doctors' }}">Doctors</a>
+          <a href="{{ url_for('appointments.my_appointments') }}" class="{{ 'on' if request.endpoint == 'appointments.my_appointments' }}">My appointments</a>
+          <a href="{{ url_for('patient.records') }}" class="{{ 'on' if request.endpoint == 'patient.records' }}">Records</a>
+          <a href="{{ url_for('patient.prescriptions') }}" class="{{ 'on' if request.endpoint == 'patient.prescriptions' }}">Prescriptions</a>
+          <a href="{{ url_for('patient.bills') }}" class="{{ 'on' if request.endpoint == 'patient.bills' }}">Bills</a>
+          <a href="{{ url_for('patient.profile') }}" class="{{ 'on' if request.endpoint == 'patient.profile' }}">Profile</a>
         {% elif g.user['role'] == 'doctor' %}
-          <a href="{{ url_for('doctor.home') }}">My day</a>
-          <a href="{{ url_for('doctor.patients') }}">Patients</a>
+          <a href="{{ url_for('doctor.home') }}" class="{{ 'on' if request.endpoint == 'doctor.home' }}">My day</a>
+          <a href="{{ url_for('doctor.patients') }}" class="{{ 'on' if request.endpoint == 'doctor.patients' }}">Patients</a>
         {% elif g.user['role'] == 'receptionist' %}
-          <a href="{{ url_for('reception.home') }}">Reception</a>
-          <a href="{{ url_for('reception.patients') }}">Patients</a>
-          <a href="{{ url_for('reception.bills') }}">Bills</a>
+          <a href="{{ url_for('reception.home') }}" class="{{ 'on' if request.endpoint == 'reception.home' }}">Reception</a>
+          <a href="{{ url_for('reception.patients') }}" class="{{ 'on' if request.endpoint == 'reception.patients' }}">Patients</a>
+          <a href="{{ url_for('reception.bills') }}" class="{{ 'on' if request.endpoint == 'reception.bills' }}">Bills</a>
         {% elif g.user['role'] == 'admin' %}
-          <a href="{{ url_for('admin.home') }}">Overview</a>
-          <a href="{{ url_for('admin.users') }}">Users</a>
-          <a href="{{ url_for('admin.doctors') }}">Doctors</a>
-          <a href="{{ url_for('admin.audit') }}">Audit log</a>
+          <a href="{{ url_for('admin.home') }}" class="{{ 'on' if request.endpoint == 'admin.home' }}">Overview</a>
+          <a href="{{ url_for('admin.users') }}" class="{{ 'on' if request.endpoint == 'admin.users' }}">Users</a>
+          <a href="{{ url_for('admin.doctors') }}" class="{{ 'on' if request.endpoint == 'admin.doctors' }}">Doctors</a>
+          <a href="{{ url_for('admin.audit') }}" class="{{ 'on' if request.endpoint == 'admin.audit' }}">Audit log</a>
         {% endif %}
         <span class="who">{{ g.user['username'] }} ({{ g.user['role'] }})</span>
-        <a href="{{ url_for('auth.logout') }}">Log out</a>
+        <a href="{{ url_for('auth.logout') }}" class="{{ 'on' if request.endpoint == 'auth.logout' }}">Log out</a>
       {% else %}
-        <a href="{{ url_for('auth.login') }}">Log in</a>
-        <a href="{{ url_for('auth.register') }}">Register</a>
+        <a href="{{ url_for('auth.login') }}" class="{{ 'on' if request.endpoint == 'auth.login' }}">Log in</a>
+        <a href="{{ url_for('auth.register') }}" class="{{ 'on' if request.endpoint == 'auth.register' }}">Register</a>
       {% endif %}
     </nav>
   </header>
@@ -47,5 +49,21 @@
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+  <script>
+    // adds a Show / Hide button to every password box
+    document.querySelectorAll('input[type=password]').forEach(function (input) {
+      var box = document.createElement('div'), btn = document.createElement('button');
+      box.className = 'password';
+      btn.type = 'button';
+      btn.textContent = 'Show';
+      input.parentNode.insertBefore(box, input);
+      box.append(input, btn);
+      btn.addEventListener('click', function () {
+        var hidden = input.type === 'password';
+        input.type = hidden ? 'text' : 'password';
+        btn.textContent = hidden ? 'Hide' : 'Show';
+      });
+    });
+  </script>
 </body>
 </html>

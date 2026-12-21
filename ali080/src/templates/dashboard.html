@@ -1,13 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<h1>Welcome, {{ patient['full_name'] }}</h1>
-<p class="hint">Your patient ID: <strong>{{ patient['id'] }}</strong></p>
-<p class="actions">
-  <a class="btn" href="{{ url_for('appointments.book') }}">Book an appointment</a>
-  <a class="btn secondary" href="{{ url_for('appointments.my_appointments') }}">Manage appointments</a>
-  <a class="btn secondary" href="{{ url_for('patient.bills') }}">My bills</a>
-</p>
+<div class="hero">
+  <div>
+    <h1>Welcome, {{ patient['full_name'] }}</h1>
+    <p>How can we help you today? Your patient ID is <strong>{{ patient['id'] }}</strong>.</p>
+    <p class="actions">
+      <a class="btn" href="{{ url_for('appointments.book') }}">Book an appointment</a>
+      <a class="btn secondary" href="{{ url_for('appointments.my_appointments') }}">Manage appointments</a>
+    </p>
+  </div>
+  <img src="{{ url_for('static', filename='img/doctor.jpg') }}" alt="Doctor holding a stethoscope">
+</div>
 
 <div class="grid">
   <section class="card">
