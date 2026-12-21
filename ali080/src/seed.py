@@ -24,7 +24,7 @@ with app.app_context():
 
     doctors = [
         ("dr.sara", "Doctor@123", "Dr. Sara Ahmed", "Cardiology", 200),
-        ("dr.ali", "Doctor@123", "Dr. Ali Hassan", "General Medicine", 100),
+        ("dr.atena", "Atena@123", "Dr. Atena", "General Medicine", 100),
         ("dr.lina", "Doctor@123", "Dr. Lina Karim", "Pediatrics", 150),
     ]
     doctor_ids = {}
@@ -49,10 +49,10 @@ with app.app_context():
     past = today - timedelta(days=7)
     appt = db.execute("INSERT INTO appointments (patient_id, doctor_id, appt_date, time_slot, status) "
                       "VALUES (?, ?, ?, '10:00', 'completed')",
-                      (p1, doctor_ids["dr.ali"], past.isoformat())).lastrowid
+                      (p1, doctor_ids["dr.atena"], past.isoformat())).lastrowid
     rec = db.execute("INSERT INTO medical_records (appointment_id, patient_id, doctor_id, diagnosis, notes, created_at) "
                      "VALUES (?, ?, ?, ?, ?, ?)",
-                     (appt, p1, doctor_ids["dr.ali"], "Seasonal flu",
+                     (appt, p1, doctor_ids["dr.atena"], "Seasonal flu",
                       "Rest and fluids. Return if fever lasts more than 3 days.",
                       f"{past.isoformat()} 10:20")).lastrowid
     db.execute("INSERT INTO bills (appointment_id, consultation_fee, other_charges, amount) "
@@ -68,5 +68,6 @@ print("Database created at:", app.config["DATABASE"])
 print("Demo logins (username / password):")
 print("  admin      / Admin@123")
 print("  reception  / Reception@123")
-print("  dr.sara    / Doctor@123   (also dr.ali, dr.lina)")
+print("  dr.sara    / Doctor@123   (also dr.lina)")
+print("  dr.atena   / Atena@123")
 print("  patient1   / Patient@123   (also patient2)")
